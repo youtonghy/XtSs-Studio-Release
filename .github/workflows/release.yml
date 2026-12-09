@@ -1,0 +1,163 @@
+# 手动触发：拉取私有仓库 XtSs-Studio 与 XtSs-Engine，打包 macOS arm64 dmg，发布为本仓库的 GitHub Release。
+#
+# 需要的仓库 Secret：
+#   PRIVATE_REPO_TOKEN  Fine-grained PAT，仅授权 youtonghy/XtSs-Studio 与 youtonghy/XtSs-Engine，
+#                       权限 Contents: Read-only。
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 版本号（如 0.2.0，不带 v）
+        required: true
+        type: string
+      studio_ref:
+        description: XtSs-Studio 的分支 / tag / commit
+        required: false
+        default: main
+        type: string
+      engine_ref:
+        description: XtSs-Engine 的分支 / tag / commit
+        required: false
+        default: main
+        type: string
+      prerelease:
+        description: 标记为预发布
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      VERSION: ${{ inputs.version }}
+      TAG: v${{ inputs.version }}
+    steps:
+      - name: 校验版本号与 tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::版本号不是合法 semver：$VERSION"
+            exit 1
+          fi
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $TAG 已存在"
+            exit 1
+          fi
+          if [ -z "${{ secrets.PRIVATE_REPO_TOKEN != '' && 'set' || '' }}" ]; then
+            echo "::error::缺少仓库 Secret PRIVATE_REPO_TOKEN"
+            exit 1
+          fi
+
+      # 两个仓库检出为同级目录，与 build-engine.mjs 默认的 ../XtSs-Engine 布局一致
+      - name: 检出 XtSs-Studio
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: youtonghy/XtSs-Studio
+          ref: ${{ inputs.studio_ref }}
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          persist-credentials: false
+          path: XtSs-Studio
+
+      - name: 检出 XtSs-Engine
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: youtonghy/XtSs-Engine
+          ref: ${{ inputs.engine_ref }}
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          persist-credentials: false
+          path: XtSs-Engine
+
+      - name: 安装 Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: 缓存 Cargo
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: XtSs-Engine
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.25.1
+          cache: true
+          cache_dependency_path: XtSs-Studio/pnpm-lock.yaml
+
+      - name: 安装 Node
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+
+      - name: 安装依赖
+        working-directory: XtSs-Studio
+        run: pnpm install --frozen-lockfile
+
+      - name: 编译引擎
+        working-directory: XtSs-Studio
+        env:
+          MOSS_ENGINE_DIR: ${{ github.workspace }}/XtSs-Engine
+        run: node scripts/build-engine.mjs
+
+      - name: 构建前端
+        working-directory: XtSs-Studio
+        run: pnpm build
+
+      # 版本号只注入打包产物（extraMetadata），不改源码仓库
+      - name: 打包 dmg
+        working-directory: XtSs-Studio
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          pnpm exec electron-builder --mac dmg --arm64 \
+            -c.extraMetadata.version="$VERSION" \
+            --publish never
+          shopt -s nullglob
+          dmgs=(release/*.dmg)
+          if [ ${#dmgs[@]} -ne 1 ]; then
+            echo "::error::期望 1 个 dmg，实际 ${#dmgs[@]} 个"
+            exit 1
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          dest="$GITHUB_WORKSPACE/dist/XtSs-Studio-$VERSION-arm64.dmg"
+          cp "${dmgs[0]}" "$dest"
+          (cd "$GITHUB_WORKSPACE/dist" && shasum -a 256 "$(basename "$dest")" > "$(basename "$dest").sha256")
+          ls -la "$GITHUB_WORKSPACE/dist"
+
+      - name: 发布 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          studio_sha=$(git -C XtSs-Studio rev-parse HEAD)
+          engine_sha=$(git -C XtSs-Engine rev-parse HEAD)
+          cat > notes.md <<EOF
+          XtSs-Studio $VERSION（macOS Apple Silicon）
+
+          - XtSs-Studio: \`$studio_sha\`
+          - XtSs-Engine: \`$engine_sha\`
+
+          安装包未签名。首次打开如提示「已损坏」或「无法验证开发者」，把应用拖进「应用程序」后执行：
+
+          \`\`\`
+          xattr -dr com.apple.quarantine /Applications/XtSs-Studio.app
+          \`\`\`
+          EOF
+          flags=()
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          gh release create "$TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "XtSs-Studio $VERSION" \
+            --notes-file notes.md \
+            "${flags[@]}"
