@@ -1,8 +1,10 @@
-# 手动触发：拉取私有仓库 XtSs-Studio 与 XtSs-Engine，打包 macOS arm64 dmg，发布为本仓库的 GitHub Release。
+# 手动触发：拉取私有仓库 XtSs-Studio 与 XtSs-Engine，打包 macOS arm64 dmg 和自动更新用的 zip，
+# 发布为本仓库的 GitHub Release（附带签名的更新清单 latest-mac.json）。
 #
 # 需要的仓库 Secret：
 #   PRIVATE_REPO_TOKEN  Fine-grained PAT，仅授权 youtonghy/XtSs-Studio 与 youtonghy/XtSs-Engine，
 #                       权限 Contents: Read-only。
+#   UPDATE_SIGNING_KEY  自动更新清单的 Ed25519 私钥（PEM），公钥内置在 XtSs-Studio 的 src/main/update-key.ts。
 name: Release
 
 on:
@@ -59,6 +61,16 @@ jobs:
             echo "::error::缺少仓库 Secret PRIVATE_REPO_TOKEN"
             exit 1
           fi
+          if [ -z "${{ secrets.UPDATE_SIGNING_KEY != '' && 'set' || '' }}" ]; then
+            echo "::error::缺少仓库 Secret UPDATE_SIGNING_KEY"
+            exit 1
+          fi
+
+      - name: 检出发布脚本
+        uses: actions/checkout@v7.0.1
+        with:
+          path: release-tools
+          persist-credentials: false
 
       # 两个仓库检出为同级目录，与 build-engine.mjs 默认的 ../XtSs-Engine 布局一致
       - name: 检出 XtSs-Studio
@@ -132,6 +144,23 @@ jobs:
           dest="$GITHUB_WORKSPACE/dist/XtSs-Studio-$VERSION-arm64.dmg"
           cp "${dmgs[0]}" "$dest"
           (cd "$GITHUB_WORKSPACE/dist" && shasum -a 256 "$(basename "$dest")" > "$(basename "$dest").sha256")
+
+      # 自动更新用 zip：ditto 保留符号链接和扩展属性（Electron 的 Framework 里有大量符号链接）
+      - name: 打包更新 zip 并签名清单
+        working-directory: XtSs-Studio
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          app="release/mac-arm64/XtSs-Studio.app"
+          if [ ! -d "$app" ]; then
+            echo "::error::找不到打包好的应用：$app"
+            exit 1
+          fi
+          zip="$GITHUB_WORKSPACE/dist/XtSs-Studio-$VERSION-arm64.zip"
+          ditto -c -k --keepParent "$app" "$zip"
+          (cd "$GITHUB_WORKSPACE/dist" && shasum -a 256 "$(basename "$zip")" > "$(basename "$zip").sha256")
+          node "$GITHUB_WORKSPACE/release-tools/scripts/make-update-manifest.mjs" \
+            "$zip" "$VERSION" "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" "$GITHUB_WORKSPACE/dist"
           ls -la "$GITHUB_WORKSPACE/dist"
 
       - name: 发布 Release
@@ -146,6 +175,8 @@ jobs:
 
           - XtSs-Studio: \`$studio_sha\`
           - XtSs-Engine: \`$engine_sha\`
+
+          已安装 XtSs-Studio 自动更新版本的用户会在应用里收到这次更新；首次安装请下载 dmg。
 
           安装包未签名。首次打开如提示「已损坏」或「无法验证开发者」，把应用拖进「应用程序」后执行：
 
