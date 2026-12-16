@@ -2,6 +2,10 @@
   <img src="assets/posters/hero-landscape.png" alt="雪松工坊 XtSs-Studio — Apple Silicon 原生本地 AI 图像与视频创作工坊" width="100%" />
 </p>
 
+<p align="center">
+  <strong>中文</strong> · <a href="README_EN.md">English</a>
+</p>
+
 # 雪松工坊（XtSs-Studio）发布仓库
 
 **雪松工坊（XtSs-Studio）** 的官方发布仓库。在 Apple Silicon Mac 上通过自研 Rust + Metal 引擎 `XtSs-Engine` 本地运行生图、改图、局部重绘、高清放大与 MiniMax-H3 有声视频。
