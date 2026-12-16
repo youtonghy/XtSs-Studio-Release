@@ -1,49 +1,45 @@
 <p align="center">
-  <img src="assets/posters/hero-landscape.png" alt="雪松工坊 XtSs-Studio — Apple Silicon 原生本地 AI 图像与视频创作工坊" width="100%" />
+  <img src="assets/posters/en/hero-landscape.png" alt="XtSs-Studio — All-in-One Local AI Image & Video Studio on Mac" width="100%" />
 </p>
 
 <p align="center">
-  <strong>中文</strong> · <a href="README_EN.md">English</a>
+  <strong>English</strong> · <a href="README_ZH.md">中文</a>
 </p>
 
-# 雪松工坊（XtSs-Studio）发布仓库
+# XtSs-Studio Releases
 
-**雪松工坊（XtSs-Studio）** 的官方发布仓库。在 Apple Silicon Mac 上通过自研 Rust + Metal 引擎 `XtSs-Engine` 本地运行生图、改图、局部重绘、高清放大与 MiniMax-H3 有声视频。
+Official release repository for **XtSs-Studio** — a native macOS Apple Silicon desktop app powered by our custom Rust + Metal engine (`XtSs-Engine`) for 100% local image generation, multi-image editing, mask inpainting, upscaling, and MiniMax-H3 synchronized audio-video generation.
 
-前往 [Releases](https://github.com/youtonghy/XtSs-Studio-Release/releases) 下载最新 macOS Apple Silicon（arm64）安装包（`.dmg`）。
+Download the latest Apple Silicon (`arm64`) `.dmg` from [Releases](https://github.com/youtonghy/XtSs-Studio-Release/releases).
 
-> 安装包未签名，首次打开需要执行：`xattr -dr com.apple.quarantine /Applications/XtSs-Studio.app`
+> The app is currently unsigned. On first launch, run: `xattr -dr com.apple.quarantine /Applications/XtSs-Studio.app`
 
-## 功能一览
+## Feature Overview
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="assets/posters/01-studio-overview.png" alt="全能本地创作台总览" width="100%" /><br />
-      <strong>全能本地创作台</strong>
+      <img src="assets/posters/en/01-studio-overview.png" alt="All-in-One Local Creative Studio" width="100%" /><br />
+      <strong>All-in-One Local Studio</strong>
     </td>
     <td align="center" width="50%">
-      <img src="assets/posters/02-pose-and-layout.png" alt="3D 姿态工坊 × 布局编辑器" width="100%" /><br />
-      <strong>3D 姿态工坊 × 布局编辑器</strong>
+      <img src="assets/posters/en/02-pose-and-layout.png" alt="3D Pose Studio & Layout Editor" width="100%" /><br />
+      <strong>3D Pose Studio &amp; Layout Editor</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="assets/posters/03-ai-agent.png" alt="代理智能对话 & 生图 Agent" width="100%" /><br />
-      <strong>代理智能对话 &amp; 生图 Agent</strong>
+      <img src="assets/posters/en/03-ai-agent.png" alt="AI Chat & Autonomous Creative Agent" width="100%" /><br />
+      <strong>AI Chat &amp; Autonomous Agent</strong>
     </td>
     <td align="center" width="50%">
-      <img src="assets/posters/05-model-hub.png" alt="模型中心 · Hugging Face & Civitai 实时验容下载" width="100%" /><br />
-      <strong>模型中心 · 双源实时验容下载</strong>
+      <img src="assets/posters/en/05-model-hub.png" alt="Model Hub — Hugging Face & Civitai Live Probing" width="100%" /><br />
+      <strong>Model Hub · Live Probing &amp; Downloads</strong>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="assets/posters/04-hub-and-dashboard.png" alt="模型中心 × 实时算力看板" width="50%" /><br />
-  <strong>实时性能看板 &amp; 算力监控</strong>
+  <img src="assets/posters/en/04-hub-and-dashboard.png" alt="Model Hub & Live Hardware Telemetry Dashboard" width="50%" /><br />
+  <strong>Live Telemetry &amp; Performance Dashboard</strong>
 </p>
-
----
-
-
