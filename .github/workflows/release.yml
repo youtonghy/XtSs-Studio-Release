@@ -6,7 +6,7 @@
 #                       权限 Contents: Read-only。
 #   UPDATE_SIGNING_KEY  自动更新清单的 Ed25519 私钥（PEM），公钥内置在 XtSs-Studio 的 src/main/update-key.ts。
 #   CSC_LINK            macOS 代码签名证书（.p12 的 base64，含私钥）。
-#   CSC_KEY_PASSWORD    上面 .p12 的导出密码。
+#   CSC_KEY_PASSWORD    可选：上面 .p12 的导出密码；导出时没设密码就不需要配置。
 name: Release
 
 on:
@@ -69,10 +69,6 @@ jobs:
           fi
           if [ -z "${{ secrets.CSC_LINK != '' && 'set' || '' }}" ]; then
             echo "::error::缺少仓库 Secret CSC_LINK（签名证书 p12 的 base64）"
-            exit 1
-          fi
-          if [ -z "${{ secrets.CSC_KEY_PASSWORD != '' && 'set' || '' }}" ]; then
-            echo "::error::缺少仓库 Secret CSC_KEY_PASSWORD（p12 导出密码）"
             exit 1
           fi
 
