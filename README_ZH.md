@@ -12,7 +12,7 @@
 
 前往 [Releases](https://github.com/youtonghy/XtSs-Studio-Release/releases) 下载最新 macOS Apple Silicon（arm64）安装包（`.dmg`）。
 
-> 安装包未签名，首次打开需要执行：`xattr -dr com.apple.quarantine /Applications/XtSs-Studio.app`
+> 安装包已用自签名证书签名，但未经过 Apple 公证；首次打开需要执行：`xattr -dr com.apple.quarantine /Applications/XtSs-Studio.app`
 
 ## 功能一览
 

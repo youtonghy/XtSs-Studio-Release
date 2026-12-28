@@ -5,6 +5,8 @@
 #   PRIVATE_REPO_TOKEN  Fine-grained PAT，仅授权 youtonghy/XtSs-Studio 与 youtonghy/XtSs-Engine，
 #                       权限 Contents: Read-only。
 #   UPDATE_SIGNING_KEY  自动更新清单的 Ed25519 私钥（PEM），公钥内置在 XtSs-Studio 的 src/main/update-key.ts。
+#   CSC_LINK            macOS 代码签名证书（.p12 的 base64，含私钥）。
+#   CSC_KEY_PASSWORD    上面 .p12 的导出密码。
 name: Release
 
 on:
@@ -63,6 +65,14 @@ jobs:
           fi
           if [ -z "${{ secrets.UPDATE_SIGNING_KEY != '' && 'set' || '' }}" ]; then
             echo "::error::缺少仓库 Secret UPDATE_SIGNING_KEY"
+            exit 1
+          fi
+          if [ -z "${{ secrets.CSC_LINK != '' && 'set' || '' }}" ]; then
+            echo "::error::缺少仓库 Secret CSC_LINK（签名证书 p12 的 base64）"
+            exit 1
+          fi
+          if [ -z "${{ secrets.CSC_KEY_PASSWORD != '' && 'set' || '' }}" ]; then
+            echo "::error::缺少仓库 Secret CSC_KEY_PASSWORD（p12 导出密码）"
             exit 1
           fi
 
@@ -125,15 +135,27 @@ jobs:
         working-directory: XtSs-Studio
         run: pnpm build
 
-      # 版本号只注入打包产物（extraMetadata），不改源码仓库
+      # 版本号只注入打包产物（extraMetadata），不改源码仓库。
+      # electron-builder 用 CSC_LINK / CSC_KEY_PASSWORD 导入临时钥匙串并给应用（含 Resources/engine/siforge-cli）签名。
       - name: 打包 dmg
         working-directory: XtSs-Studio
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
         run: |
           pnpm exec electron-builder --mac dmg --arm64 \
             -c.extraMetadata.version="$VERSION" \
             --publish never
+          app="release/mac-arm64/XtSs-Studio.app"
+          codesign --verify --deep --strict --verbose=1 "$app"
+          codesign -dv --verbose=2 "$app" 2>&1 | grep -q '^Authority=' || {
+            echo "::error::应用没有有效签名"
+            exit 1
+          }
+          codesign -dv --verbose=2 "$app/Contents/Resources/engine/siforge-cli" 2>&1 | grep -q '^Authority=' || {
+            echo "::error::引擎二进制没有有效签名"
+            exit 1
+          }
           shopt -s nullglob
           dmgs=(release/*.dmg)
           if [ ${#dmgs[@]} -ne 1 ]; then
@@ -178,7 +200,7 @@ jobs:
 
           已安装 XtSs-Studio 自动更新版本的用户会在应用里收到这次更新；首次安装请下载 dmg。
 
-          安装包未签名。首次打开如提示「已损坏」或「无法验证开发者」，把应用拖进「应用程序」后执行：
+          安装包已用自签名证书签名，但未经过 Apple 公证；其他 Mac 首次打开如提示「已损坏」或「无法验证开发者」，把应用拖进「应用程序」后执行：
 
           \`\`\`
           xattr -dr com.apple.quarantine /Applications/XtSs-Studio.app

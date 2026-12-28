@@ -12,7 +12,7 @@ Official release repository for **XtSs-Studio** — a native macOS Apple Silicon
 
 Download the latest Apple Silicon (`arm64`) `.dmg` from [Releases](https://github.com/youtonghy/XtSs-Studio-Release/releases).
 
-> The app is currently unsigned. On first launch, run: `xattr -dr com.apple.quarantine /Applications/XtSs-Studio.app`
+> The app is signed with a self-signed certificate but not notarized by Apple. On first launch, run: `xattr -dr com.apple.quarantine /Applications/XtSs-Studio.app`
 
 ## Feature Overview
 
