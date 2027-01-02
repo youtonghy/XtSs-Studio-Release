@@ -132,8 +132,9 @@ jobs:
         run: pnpm build
 
       # 自签名证书默认不受信任，security find-identity -v 会把它算作无效身份，electron-builder 就会跳过签名。
-      # 先把证书导入临时钥匙串取出公钥证书并设为用户域信任根（不需要 sudo，CI 机器是一次性的）。
+      # 先把证书导入临时钥匙串取出公钥证书，再以 sudo + -d 写入系统钥匙串的管理员信任域（用户域会弹 GUI 授权框导致无头 CI 挂起）。
       - name: 信任签名证书
+        timeout-minutes: 5
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
@@ -147,7 +148,7 @@ jobs:
           security unlock-keychain -p "$keychain_pw" "$keychain"
           security import "$tmp/cert.p12" -k "$keychain" -P "${CSC_KEY_PASSWORD:-}" -T /usr/bin/codesign -T /usr/bin/productbuild
           security find-certificate -a -p "$keychain" > "$tmp/cert.pem"
-          security add-trusted-cert -r trustRoot -p codeSign "$tmp/cert.pem"
+          sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain "$tmp/cert.pem"
           security delete-keychain "$keychain"
           rm -rf "$tmp"
 
