@@ -3,14 +3,14 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>中文</strong>
+  <a href="README.md">English</a> · <strong>中文</strong> · <a href="https://t.me/xtsstudio">Telegram 频道</a>
 </p>
 
 # 雪松工坊（XtSs-Studio）发布仓库
 
 **雪松工坊（XtSs-Studio）** 的官方发布仓库。在 Apple Silicon Mac 上通过自研 Rust + Metal 引擎 `XtSs-Engine` 本地运行生图、改图、局部重绘、高清放大与 MiniMax-H3 有声视频。
 
-前往 [Releases](https://github.com/youtonghy/XtSs-Studio-Release/releases) 下载最新 macOS Apple Silicon（arm64）安装包（`.dmg`）。
+前往 [Releases](https://github.com/youtonghy/XtSs-Studio-Release/releases) 下载最新 macOS Apple Silicon（arm64）安装包（`.dmg`）。欢迎加入我们的 [Telegram 频道](https://t.me/xtsstudio) 获取版本发布通知与使用交流。
 
 > 安装包已用自签名证书签名，但未经过 Apple 公证；首次打开需要执行：`xattr -dr com.apple.quarantine /Applications/XtSs-Studio.app`
 

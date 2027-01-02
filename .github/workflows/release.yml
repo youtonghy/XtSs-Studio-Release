@@ -222,6 +222,8 @@ jobs:
           \`\`\`
           xattr -dr com.apple.quarantine /Applications/XtSs-Studio.app
           \`\`\`
+
+          官方频道：[Telegram](https://t.me/xtsstudio)
           EOF
           flags=()
           if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi

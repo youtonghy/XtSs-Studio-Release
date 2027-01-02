@@ -3,14 +3,14 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README_ZH.md">中文</a>
+  <strong>English</strong> · <a href="README_ZH.md">中文</a> · <a href="https://t.me/xtsstudio">Telegram</a>
 </p>
 
 # XtSs-Studio Releases
 
 Official release repository for **XtSs-Studio** — a native macOS Apple Silicon desktop app powered by our custom Rust + Metal engine (`XtSs-Engine`) for 100% local image generation, multi-image editing, mask inpainting, upscaling, and MiniMax-H3 synchronized audio-video generation.
 
-Download the latest Apple Silicon (`arm64`) `.dmg` from [Releases](https://github.com/youtonghy/XtSs-Studio-Release/releases).
+Download the latest Apple Silicon (`arm64`) `.dmg` from [Releases](https://github.com/youtonghy/XtSs-Studio-Release/releases). Join our [Telegram Channel](https://t.me/xtsstudio) for release announcements, tips, and community updates.
 
 > The app is signed with a self-signed certificate but not notarized by Apple. On first launch, run: `xattr -dr com.apple.quarantine /Applications/XtSs-Studio.app`
 
